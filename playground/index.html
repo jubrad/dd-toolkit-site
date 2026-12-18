@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <link rel="icon" href="./icon.svg"><title>SQL → DDIR · DD Toolkit</title>
-<link rel="stylesheet" href="./style.css">
-<script defer src="./app.js"></script>
+<link rel="stylesheet" href="./style.css?v=a5fa4af57c1dd30a">
+<script defer src="./app.js?v=8d4572fea3b4caab"></script>
 </head>
 <body>
 <header><a class="brand" href="../"><svg width="36" height="34" viewBox="0 0 36 34" fill="none" aria-hidden="true">
@@ -16,13 +16,14 @@
 DD Toolkit</a><span class="divider"></span>Compiler playground
 <span class="privacy"><svg width="14" height="16" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M4 8V5a4 4 0 1 1 8 0v3"/></svg>Runs locally in your browser</span></header>
 <main>
-<div class="intro"><div><h1>SQL <span>→</span> DDIR</h1><p>Compile a read-only query to Differential Dataflow IR.</p></div>
+<nav aria-label="Compiler input"><a href="./" id="sql-mode">SQL</a><a href="?frontend=rust" id="rust-mode">Rust</a><a href="?frontend=python" id="python-mode">Python</a></nav>
+<div class="intro"><div><h1><span id="language">SQL</span> <span>→</span> DDIR</h1><p id="intro">Compile a read-only query to Differential Dataflow IR.</p></div>
 <div class="actions"><label>Example <select id="examples" aria-label="Load example"></select></label>
 <button id="run" disabled><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M2 1L13 7L2 13Z"/></svg>Compile <kbd>⌘ ↵</kbd></button></div></div>
 <div class="work">
 <section class="input">
-<div class="pane"><div class="bar"><h2>Query</h2><span>SQL</span></div><div id="query"></div></div>
-<div class="pane"><div class="bar"><div class="inputs"><button id="ddl" aria-pressed="true">Schema</button><button id="rows" aria-pressed="false">Input rows</button></div><span id="mode">DDL · optional</span></div><div id="schema"></div><div id="tables" hidden></div></div>
+<div class="pane"><div class="bar"><h2 id="query-label">Query</h2><span id="format">SQL</span></div><div id="query"></div></div>
+<div class="pane" id="context"><div class="bar"><div class="inputs"><button id="ddl" aria-pressed="true">Schema</button><button id="rows" aria-pressed="false">Input rows</button></div><span id="mode">DDL · optional</span></div><div id="schema"></div><div id="tables" hidden></div></div>
 </section>
 <section class="output" aria-label="Compiler output">
 <div class="bar"><div class="tabs"><button aria-pressed="true" data-key="source">DDIR</button><button aria-pressed="false" data-key="bindings">Bindings</button><button aria-pressed="false" data-key="plan">Plan JSON</button><button aria-pressed="false" data-key="result">Results</button></div>

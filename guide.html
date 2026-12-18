@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'">
 <title>Developer guide · DD Toolkit</title>
 <link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=afb5d8111d4dae3c">
 </head>
 <body>
 <header class="wrap"><a class="brand" href="./"><img src="./icon.svg" alt="">DD Toolkit</a><nav aria-label="Main"><a href="./#examples">Examples</a><a href="./guide.html">Guide</a><a href="./playground/">Playground ↗</a></nav></header>
@@ -15,6 +15,7 @@
 <aside><nav aria-label="Guide"><strong>On this page</strong>
 <a href="#start">First query</a>
 <a href="#compile">Rust compiler</a>
+<a href="#builders">Rust and Python builders</a>
 <a href="#spec">Execution spec</a>
 <a href="#runtime">Incremental updates</a>
 <a href="#kernels">Linked kernels</a>
@@ -22,7 +23,7 @@
 </nav></aside>
 <article>
 <p class="eyebrow">Developer guide &nbsp; / &nbsp; v0.2.0</p>
-<h1>From SQL to DDIR</h1>
+<h1>Three paths to DDIR</h1>
 <p class="dek">Follow a query from a browser editor to a graph a Rust application can keep running.</p>
 <h2 id="start">Inspect your first query</h2>
 <p>Open <a href="./playground/">Paid orders</a>. The schema declares an <code>orders</code> table. The query counts paid orders for each customer.</p>
@@ -60,6 +61,16 @@ let program = Pipeline::scan("sales")
     .compile(&amp;schemas)?;</pre>
 <p>Run the comparison from the workspace root.</p>
 <pre>cargo run --locked -p dd-toolkit --example relational</pre>
+<h2 id="builders">Build the same query in Rust and Python</h2>
+<p>Compare <a href="./playground/?frontend=rust">Rust</a> and <a href="./playground/?frontend=python">Python</a> with <a href="./playground/?example=Line%20totals">SQL</a>. All three examples multiply units by price for each sale with a positive quantity. Choose <b>Product totals</b> to group by product and sum the amounts.</p>
+<p>Download the source from either builder tab. The Rust example serializes a <code>Pipeline</code>. Python constructs the equivalent JSON using only the standard library. The build runs both programs and checks that the compiler emits the same DDIR, bindings and requirements as SQL.</p>
+<p>In the browser, edit the JSON request directly. Change the filter’s <code>"literal": 0</code> to <code>"literal": 2</code> and compile. Try changing the column to <code>"missing"</code> to see how binding fails. The example source remains unchanged.</p>
+<p>With the Python download, generate a request locally and paste it into the editor.</p>
+<pre>python3 typed_pipeline.py --compile --grouped</pre>
+<p>In a Toolkit checkout, run the Rust example or send either request to the standalone compiler.</p>
+<pre>cargo build --locked -p dd-compiler
+cargo run --locked -p dd-toolkit --example sales-pipeline -- --grouped | target/debug/dd-compiler ir-toolkit
+python3 examples/typed_pipeline.py --compile --grouped | target/debug/dd-compiler ir-toolkit</pre>
 <h2 id="spec">What crosses the boundary?</h2>
 <p>The compiler uses a typed relational <code>Program</code> internally. A separate frontend can emit a <code>DdirExecutionSpec</code> directly. The current <code>ddir-module-v1</code> format describes an unordered result.</p>
 <dl><dt>Graph</dt><dd>The DDIR text describes operators and numbered slots. See the <a href="https://github.com/TimelyDataflow/differential-dataflow/tree/c877de040f9f0b5e40fc40c3e039a394f1d3e5b8/interactive">pinned upstream interpreter</a>.</dd>
@@ -84,7 +95,7 @@ cargo run --locked -p dd-toolkit --no-default-features \
 <p>DDIR handles core operators such as joins, filters and reductions. For operations such as exact decimal arithmetic, the compiler can request functions that the host registers with Corgi. The runtime links their Rust implementations statically.</p>
 <p>Compare <a href="./playground/?example=Full%20outer%20join">Full outer join</a> with <a href="./playground/?example=Exact%20decimals">Exact decimals</a>. Look for <code>requires.kernels</code> in Plan JSON. The join expands generic collection functions using core operators. Decimal multiplication needs kernel support.</p>
 <h2 id="limits">Scope and limits</h2>
-<p>The public playground compiles read-only queries using a subset of PostgreSQL syntax. It accepts up to 128 KiB per request and requires a modern browser with WebAssembly and gzip decompression. The browser runs the compiler locally. It has no database connection and does not execute the generated graph.</p>
+<p>The public playground compiles symbolic pipeline JSON and read-only queries using a subset of PostgreSQL syntax. Rust and Python source is available for download. The browser does not run either language. It accepts up to 128 KiB per request and requires a modern browser with WebAssembly and gzip decompression. The browser runs the compiler locally. It has no database connection and does not execute the generated graph.</p>
 <p>Runtime hosts should admit only trusted plans, independently authorize inputs and apply resource limits. Checking the graph and its requirements does not sandbox arbitrary host code.</p>
 <a class="button" href="./playground/">Open playground ↗</a>
 </article>

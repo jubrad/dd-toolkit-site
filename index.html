@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore DD Toolkit, a Rust compiler and runtime for Differential Dataflow. Turn SQL into DDIR in your browser and inspect the generated graph.">
+<meta name="description" content="Explore DD Toolkit, a Rust compiler and runtime for Differential Dataflow. Turn SQL and symbolic pipelines into DDIR in your browser and inspect the generated graph.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'">
 <title>DD Toolkit · Build incremental dataflows</title>
 <link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="./style.css">
-<script defer src="./demo.js"></script>
+<link rel="stylesheet" href="./style.css?v=afb5d8111d4dae3c">
+<script defer src="./demo.js?v=c2d3767410b2aac7"></script>
 </head>
 <body>
 <header class="wrap"><a class="brand" href="./"><img src="./icon.svg" alt="">DD Toolkit</a><nav aria-label="Main"><a href="./#examples">Examples</a><a href="./guide.html">Guide</a><a href="./playground/">Playground ↗</a></nav></header>
@@ -18,7 +18,7 @@
 <div>
 <p class="eyebrow"><span class="dot"></span> DD Toolkit &nbsp; / &nbsp; v0.2.0</p>
 <h1>From queries<br>to <em>dataflows.</em></h1>
-<p class="dek">A Rust toolkit for compiling SQL and native expressions into Differential Dataflow programs. Inspect the graph, embed the runtime, and update results as data changes.</p>
+<p class="dek">Build Differential Dataflow programs with SQL, Rust or Python. Inspect the graph, embed the runtime, and update results as data changes.</p>
 <div class="buttons"><a class="button" href="./playground/">Open playground <span aria-hidden="true">↗</span></a><a class="button light" href="./guide.html">Read the guide</a></div>
 </div>
 <svg class="flow" role="img" aria-label="Illustration of customers and orders flowing through a join and a map" viewBox="0 0 600 390" fill="none">
@@ -44,10 +44,10 @@
 </section>
 <section class="wrap demo" id="examples">
 <div class="title"><h2>Explore the generated DDIR</h2>
-<label>Example <select id="picker"><option>Paid orders</option><option>Join customers</option><option>Rank orders</option><option>Exact decimals</option><option>Inline values</option><option>Full outer join</option></select></label></div>
+<label>Example <select id="picker"><option>Paid orders</option><option>Join customers</option><option>Rank orders</option><option>Exact decimals</option><option>Inline values</option><option>Full outer join</option><option selected>Line totals</option><option>Product totals</option></select></label></div>
 <div class="split">
 <div class="source">
-<div class="bar"><button aria-pressed="true" id="query">SQL</button><button aria-pressed="false" id="schema">Schema</button></div>
+<div class="bar"><button aria-pressed="true" id="query">SQL</button><button aria-pressed="false" id="rust">Rust</button><button aria-pressed="false" id="python">Python</button><button aria-pressed="false" id="schema">Schema</button></div>
 <pre id="input" tabindex="0"></pre>
 <a id="edit" href="./playground/">Edit in playground <span aria-hidden="true">↗</span></a>
 </div>
@@ -62,7 +62,7 @@
 <h2>Inside the toolkit</h2>
 <div class="columns">
 <article><span>01 / Compiler</span><h3>Start with a language</h3>
-<p>Bind column names and types from a schema. The SQL frontend and Rust builder share a typed representation, optimizations and DDIR generation.</p>
+<p>Bind column names and types from a schema. SQL, the Rust builder and Python’s symbolic expressions share a typed representation, optimizations and DDIR generation.</p>
 <a href="./guide.html#compile">Compile a query →</a></article>
 <article><span>02 / Execution spec</span><h3>Describe the graph</h3>
 <p>Pair Differential Dataflow IR (DDIR) with input and output bindings and kernel requirements. Another frontend can generate this same contract directly.</p>
