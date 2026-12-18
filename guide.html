@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Learn how DD Toolkit turns a query into DDIR, connects typed inputs and installs a graph on a Rust host.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'">
+<title>Developer guide · DD Toolkit</title>
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="wrap"><a class="brand" href="./"><img src="./icon.svg" alt="">DD Toolkit</a><nav aria-label="Main"><a href="./#examples">Examples</a><a href="./guide.html">Guide</a><a href="./playground/">Playground ↗</a></nav></header>
+<main class="wrap guide">
+<aside><nav aria-label="Guide"><strong>On this page</strong>
+<a href="#start">First query</a>
+<a href="#compile">Rust compiler</a>
+<a href="#spec">Execution spec</a>
+<a href="#runtime">Incremental updates</a>
+<a href="#kernels">Linked kernels</a>
+<a href="#limits">Scope and limits</a>
+</nav></aside>
+<article>
+<p class="eyebrow">Developer guide &nbsp; / &nbsp; v0.2.0</p>
+<h1>From SQL to DDIR</h1>
+<p class="dek">Follow a query from a browser editor to a graph a Rust application can keep running.</p>
+<h2 id="start">Inspect your first query</h2>
+<p>Open <a href="./playground/">Paid orders</a>. The schema declares an <code>orders</code> table. The query counts paid orders for each customer.</p>
+<pre>SELECT customer_id,
+       count(*) AS orders
+FROM orders
+WHERE paid
+GROUP BY customer_id;</pre>
+<p>In <b>DDIR</b>, find <code>input 0</code>. It refers to the numbered slot that receives the orders. The filter checks the fourth column, <code>paid</code>. Change <code>WHERE paid</code> to <code>WHERE paid AND amount &gt; 50</code> and compile again. The filter changes while the input slot stays the same.</p>
+<p>Open <b>Bindings</b> to see the columns and how the result is presented. <b>Plan JSON</b> bundles the DDIR source with its compiler version and requirements. You can copy or download any tab.</p>
+<h2 id="compile">Compile from Rust</h2>
+<p>DD Toolkit is a Rust workspace. These examples assume you have a source checkout. In a neighboring project, point the dependency at your local copy and enable the compiler feature.</p>
+<pre>[dependencies]
+dd-toolkit = { path = "../crates/dd-toolkit", version = "=0.2.0", default-features = false, features = ["compiler"] }
+serde_json = "1"
+anyhow = "1"</pre>
+<p>This complete producer compiles division over exact decimals. It assigns an input weight bound of one million to the sales collection.</p>
+<pre>use dd_toolkit::{DdirExecutionSpec, compiler::sql::typed};
+
+fn main() -&gt; anyhow::Result&lt;()&gt; {
+    let program = typed::compile(
+        "SELECT 10::numeric / amount AS quotient FROM sales",
+        "CREATE TABLE sales(amount numeric)",
+    )?;
+    let module = DdirExecutionSpec::lower(&amp;program, [("sales".into(), 1_000_000)].into())?;
+    println!("{}", serde_json::to_string_pretty(&amp;module)?);
+    Ok(())
+}</pre>
+<p>To build a query without SQL, use the Rust builder. This excerpt from the <code>relational</code> example assumes a schema with region, price and units columns. The example checks that both frontends generate identical optimized DDIR.</p>
+<pre>let product = Expr::col(price.name).binary("*", Expr::col("units"));
+let total = Expr::Call("round".into(), vec![product, Expr::Literal(Value::Int(2))]);
+let program = Pipeline::scan("sales")
+    .filter(Expr::col("region").binary("=", Expr::Literal(Value::Text("west".into()))))
+    .select("total", total)
+    .compile(&amp;schemas)?;</pre>
+<p>Run the comparison from the workspace root.</p>
+<pre>cargo run --locked -p dd-toolkit --example relational</pre>
+<h2 id="spec">What crosses the boundary?</h2>
+<p>The compiler uses a typed relational <code>Program</code> internally. A separate frontend can emit a <code>DdirExecutionSpec</code> directly. The current <code>ddir-module-v1</code> format describes an unordered result.</p>
+<dl><dt>Graph</dt><dd>The DDIR text describes operators and numbered slots. See the <a href="https://github.com/TimelyDataflow/differential-dataflow/tree/c877de040f9f0b5e40fc40c3e039a394f1d3e5b8/interactive">pinned upstream interpreter</a>.</dd>
+<dt>Bindings</dt><dd>Named inputs, column types and bounds connect the slots to actual data. The specification declares result columns and an optional error output.</dd>
+<dt>Requirements</dt><dd>A DDIR revision, encodings and versioned kernel names let a host check compatibility before installation.</dd></dl>
+<p>The playground’s Plan JSON is a compiler artifact. To install a graph, a trusted producer must also supply the bindings and bounds. The host checks the specification against its own schemas and policy.</p>
+<h2 id="runtime">Follow an incremental update</h2>
+<p>In a checkout, pass the producer’s output to a worker built with only the runtime feature. Run these commands from the workspace root.</p>
+<pre>cargo run --locked -p dd-toolkit --no-default-features \
+  --features compiler --example module-producer &gt; sales.json
+cargo run --locked -p dd-toolkit --no-default-features \
+  --features runtime --example module-worker &lt; sales.json</pre>
+<p>The worker installs the graph once. Each advance sends weighted rows. Positive weights add copies, negative weights retract them. This example computes <code>10 / amount</code>.</p>
+<div class="scroll"><table>
+<thead><tr><th>Input change</th><th>Result change</th><th>Error change</th></tr></thead>
+<tbody><tr><td>+3 × 2.00</td><td>+3 × 5</td><td>None</td></tr>
+<tr><td>+1 × 0</td><td>−3 × 5</td><td>+1 division by zero</td></tr>
+<tr><td>−1 × 0</td><td>+3 × 5</td><td>−1 division by zero</td></tr></tbody>
+</table></div>
+<p>An active error suppresses the visible result in this worker. Retracting the invalid row clears the error and restores the result. A consumer must process both output streams at the same logical time.</p>
+<h2 id="kernels">Where kernels fit</h2>
+<p>DDIR handles core operators such as joins, filters and reductions. For operations such as exact decimal arithmetic, the compiler can request functions that the host registers with Corgi. The runtime links their Rust implementations statically.</p>
+<p>Compare <a href="./playground/?example=Full%20outer%20join">Full outer join</a> with <a href="./playground/?example=Exact%20decimals">Exact decimals</a>. Look for <code>requires.kernels</code> in Plan JSON. The join expands generic collection functions using core operators. Decimal multiplication needs kernel support.</p>
+<h2 id="limits">Scope and limits</h2>
+<p>The public playground compiles read-only queries using a subset of PostgreSQL syntax. It accepts up to 128 KiB per request and requires a modern browser with WebAssembly and gzip decompression. The browser runs the compiler locally. It has no database connection and does not execute the generated graph.</p>
+<p>Runtime hosts should admit only trusted plans, independently authorize inputs and apply resource limits. Checking the graph and its requirements does not sandbox arbitrary host code.</p>
+<a class="button" href="./playground/">Open playground ↗</a>
+</article>
+</main>
+<footer class="wrap"><span>DD Toolkit &nbsp; / &nbsp; v0.2.0</span><a href="./notices.txt">Third-party notices</a></footer>
+</body>
+</html>

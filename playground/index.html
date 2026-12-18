@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-compiler-only>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<link rel="icon" href="./icon.svg"><title>SQL → DDIR · DD Toolkit</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./app.js"></script>
+</head>
+<body>
+<header><a class="brand" href="../"><svg width="36" height="34" viewBox="0 0 36 34" fill="none" aria-hidden="true">
+<path d="M5 6h6c7 0 6 11 13 11h7M5 28h6c7 0 6-11 13-11" stroke="currentColor" stroke-width="3"/>
+<g fill="currentColor"><circle cx="5" cy="6" r="4"/><circle cx="5" cy="28" r="4"/><circle cx="31" cy="17" r="4"/></g></svg>
+DD Toolkit</a><span class="divider"></span>Compiler playground
+<span class="privacy"><svg width="14" height="16" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M4 8V5a4 4 0 1 1 8 0v3"/></svg>Runs locally in your browser</span></header>
+<main>
+<div class="intro"><div><h1>SQL <span>→</span> DDIR</h1><p>Compile a read-only query to Differential Dataflow IR.</p></div>
+<div class="actions"><label>Example <select id="examples" aria-label="Load example"></select></label>
+<button id="run" disabled><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M2 1L13 7L2 13Z"/></svg>Compile <kbd>⌘ ↵</kbd></button></div></div>
+<div class="work">
+<section class="input">
+<div class="pane"><div class="bar"><h2>Query</h2><span>SQL</span></div><div id="query"></div></div>
+<div class="pane"><div class="bar"><div class="inputs"><button id="ddl" aria-pressed="true">Schema</button><button id="rows" aria-pressed="false">Input rows</button></div><span id="mode">DDL · optional</span></div><div id="schema"></div><div id="tables" hidden></div></div>
+</section>
+<section class="output" aria-label="Compiler output">
+<div class="bar"><div class="tabs"><button aria-pressed="true" data-key="source">DDIR</button><button aria-pressed="false" data-key="bindings">Bindings</button><button aria-pressed="false" data-key="plan">Plan JSON</button><button aria-pressed="false" data-key="result">Results</button></div>
+<div class="tools"><button id="copy" title="Copy output" aria-label="Copy output" disabled><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1"/></svg></button><button id="save" title="Download output" aria-label="Download output" disabled><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2v11M5 8l5 5 5-5M2 13v4h16v-4"/></svg></button></div></div>
+<div id="output" tabindex="0"></div>
+<div class="status" role="status"><i></i><span id="status">Loading WebAssembly…</span><span id="details"></span></div>
+</section>
+</div>
+<footer><span id="version">DD Toolkit · WebAssembly</span><span id="scope">PostgreSQL syntax is partially supported. Open Results to run a one-shot query over the input rows.</span></footer>
+</main>
+</body>
+</html>

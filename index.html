@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore DD Toolkit, a Rust compiler and runtime for Differential Dataflow. Turn SQL into DDIR in your browser and inspect the generated graph.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'">
+<title>DD Toolkit · Build incremental dataflows</title>
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css">
+<script defer src="./demo.js"></script>
+</head>
+<body>
+<header class="wrap"><a class="brand" href="./"><img src="./icon.svg" alt="">DD Toolkit</a><nav aria-label="Main"><a href="./#examples">Examples</a><a href="./guide.html">Guide</a><a href="./playground/">Playground ↗</a></nav></header>
+<main>
+<section class="hero">
+<div class="wrap lead">
+<div>
+<p class="eyebrow"><span class="dot"></span> DD Toolkit &nbsp; / &nbsp; v0.2.0</p>
+<h1>From queries<br>to <em>dataflows.</em></h1>
+<p class="dek">A Rust toolkit for compiling SQL and native expressions into Differential Dataflow programs. Inspect the graph, embed the runtime, and update results as data changes.</p>
+<div class="buttons"><a class="button" href="./playground/">Open playground <span aria-hidden="true">↗</span></a><a class="button light" href="./guide.html">Read the guide</a></div>
+</div>
+<svg class="flow" role="img" aria-label="Illustration of customers and orders flowing through a join and a map" viewBox="0 0 600 390" fill="none">
+  <defs>
+  <linearGradient id="out"><stop stop-color="#5843dd"/><stop offset="1" stop-color="#8775fe"/></linearGradient>
+  <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".2" stop-color="white"/><stop offset=".84" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+  <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#8076b6" opacity=".35"/></pattern>
+  <mask id="edges"><rect width="600" height="390" fill="url(#fade)"/></mask>
+  </defs>
+  <g mask="url(#edges)"><rect width="600" height="390" fill="url(#dots)"/>
+  <g stroke-width="1.15" opacity=".74"><path d="M-10 30 C110 -10 127 130 240 193" stroke="#7254eb"/><path d="M-10 36 C110 0 127 126 240 194.1" stroke="#7254eb"/><path d="M-10 42 C110 10 127 122 240 195.2" stroke="#7254eb"/><path d="M-10 48 C110 20 127 118 240 196.3" stroke="#7254eb"/><path d="M-10 54 C110 30 127 114 240 197.4" stroke="#7254eb"/><path d="M-10 60 C110 40 127 110 240 198.5" stroke="#7254eb"/><path d="M-10 66 C110 50 127 106 240 199.6" stroke="#7254eb"/><path d="M-10 72 C110 60 127 102 240 200.7" stroke="#7254eb"/><path d="M-10 78 C110 70 127 98 240 201.8" stroke="#7254eb"/><path d="M-10 84 C110 80 127 94 240 202.9" stroke="#7254eb"/><path d="M-10 90 C110 90 127 90 240 204" stroke="#7254eb"/><path d="M-10 96 C110 100 127 86 240 205.1" stroke="#7254eb"/><path d="M-10 102 C110 110 127 82 240 206.2" stroke="#7254eb"/><path d="M-10 108 C110 120 127 78 240 207.3" stroke="#7254eb"/><path d="M-10 114 C110 130 127 74 240 208.4" stroke="#7254eb"/><path d="M-10 120 C110 140 127 70 240 209.5" stroke="#7254eb"/><path d="M-10 126 C110 150 127 66 240 210.6" stroke="#7254eb"/><path d="M-10 132 C110 160 127 62 240 211.7" stroke="#7254eb"/><path d="M-10 138 C110 170 127 58 240 212.8" stroke="#7254eb"/><path d="M-10 144 C110 180 127 54 240 213.9" stroke="#7254eb"/><path d="M-10 150 C110 190 127 50 240 215" stroke="#7254eb"/><path d="M-10 242 C110 202 127 342 240 193" stroke="#069f97"/><path d="M-10 248 C110 212 127 338 240 194.1" stroke="#069f97"/><path d="M-10 254 C110 222 127 334 240 195.2" stroke="#069f97"/><path d="M-10 260 C110 232 127 330 240 196.3" stroke="#069f97"/><path d="M-10 266 C110 242 127 326 240 197.4" stroke="#069f97"/><path d="M-10 272 C110 252 127 322 240 198.5" stroke="#069f97"/><path d="M-10 278 C110 262 127 318 240 199.6" stroke="#069f97"/><path d="M-10 284 C110 272 127 314 240 200.7" stroke="#069f97"/><path d="M-10 290 C110 282 127 310 240 201.8" stroke="#069f97"/><path d="M-10 296 C110 292 127 306 240 202.9" stroke="#069f97"/><path d="M-10 302 C110 302 127 302 240 204" stroke="#069f97"/><path d="M-10 308 C110 312 127 298 240 205.1" stroke="#069f97"/><path d="M-10 314 C110 322 127 294 240 206.2" stroke="#069f97"/><path d="M-10 320 C110 332 127 290 240 207.3" stroke="#069f97"/><path d="M-10 326 C110 342 127 286 240 208.4" stroke="#069f97"/><path d="M-10 332 C110 352 127 282 240 209.5" stroke="#069f97"/><path d="M-10 338 C110 362 127 278 240 210.6" stroke="#069f97"/><path d="M-10 344 C110 372 127 274 240 211.7" stroke="#069f97"/><path d="M-10 350 C110 382 127 270 240 212.8" stroke="#069f97"/><path d="M-10 356 C110 392 127 266 240 213.9" stroke="#069f97"/><path d="M-10 362 C110 402 127 262 240 215" stroke="#069f97"/><path d="M240 194 C350 124 350 208 424 139 S555 55 650 61" stroke="url(#out)"/><path d="M240 195 C350 132 350 202 424 140 S555 71 650 70" stroke="url(#out)"/><path d="M240 196 C350 140 350 196 424 141 S555 87 650 79" stroke="url(#out)"/><path d="M240 197 C350 148 350 190 424 142 S555 103 650 88" stroke="url(#out)"/><path d="M240 198 C350 156 350 184 424 143 S555 119 650 97" stroke="url(#out)"/><path d="M240 199 C350 164 350 178 424 144 S555 135 650 106" stroke="url(#out)"/><path d="M240 200 C350 172 350 172 424 145 S555 151 650 115" stroke="url(#out)"/><path d="M240 201 C350 180 350 166 424 146 S555 167 650 124" stroke="url(#out)"/><path d="M240 202 C350 188 350 160 424 147 S555 183 650 133" stroke="url(#out)"/><path d="M240 203 C350 196 350 154 424 148 S555 199 650 142" stroke="url(#out)"/><path d="M240 204 C350 204 350 148 424 149 S555 215 650 151" stroke="url(#out)"/><path d="M240 205 C350 212 350 142 424 150 S555 231 650 160" stroke="url(#out)"/><path d="M240 206 C350 220 350 136 424 151 S555 247 650 169" stroke="url(#out)"/><path d="M240 207 C350 228 350 130 424 152 S555 263 650 178" stroke="url(#out)"/><path d="M240 208 C350 236 350 124 424 153 S555 279 650 187" stroke="url(#out)"/><path d="M240 209 C350 244 350 118 424 154 S555 295 650 196" stroke="url(#out)"/><path d="M240 210 C350 252 350 112 424 155 S555 311 650 205" stroke="url(#out)"/><path d="M240 211 C350 260 350 106 424 156 S555 327 650 214" stroke="url(#out)"/><path d="M240 212 C350 268 350 100 424 157 S555 343 650 223" stroke="url(#out)"/><path d="M240 213 C350 276 350 94 424 158 S555 359 650 232" stroke="url(#out)"/><path d="M240 214 C350 284 350 88 424 159 S555 375 650 241" stroke="url(#out)"/></g></g>
+  <g transform="translate(66 96)" class="table">
+    <rect x="-19" y="-21" width="124" height="42" rx="10"/>
+    <circle r="4"/><text x="14" y="5">customers</text></g><g transform="translate(66 299)" class="table">
+    <rect x="-19" y="-21" width="98" height="42" rx="10"/>
+    <circle r="4"/><text x="14" y="5">orders</text></g><g transform="translate(220 204)" class="operator">
+    <rect x="-19" y="-21" width="82" height="42" rx="10"/>
+    <circle r="4"/><text x="14" y="5">join</text></g><g transform="translate(408 149)" class="operator">
+    <rect x="-19" y="-21" width="74" height="42" rx="10"/>
+    <circle r="4"/><text x="14" y="5">map</text></g>
+  </svg>
+</div>
+</section>
+<section class="wrap demo" id="examples">
+<div class="title"><h2>Explore the generated DDIR</h2>
+<label>Example <select id="picker"><option>Paid orders</option><option>Join customers</option><option>Rank orders</option><option>Exact decimals</option><option>Inline values</option><option>Full outer join</option></select></label></div>
+<div class="split">
+<div class="source">
+<div class="bar"><button aria-pressed="true" id="query">SQL</button><button aria-pressed="false" id="schema">Schema</button></div>
+<pre id="input" tabindex="0"></pre>
+<a id="edit" href="./playground/">Edit in playground <span aria-hidden="true">↗</span></a>
+</div>
+<div class="target">
+<div class="bar"><strong>DDIR</strong><span id="kernels"></span></div>
+<pre id="output" tabindex="0" aria-label="Generated DDIR"></pre>
+</div>
+</div>
+<p class="caption">These examples use the same compiler as the playground. Edit a query to regenerate its DDIR in your browser.</p>
+</section>
+<section class="wrap learn">
+<h2>Inside the toolkit</h2>
+<div class="columns">
+<article><span>01 / Compiler</span><h3>Start with a language</h3>
+<p>Bind column names and types from a schema. The SQL frontend and Rust builder share a typed representation, optimizations and DDIR generation.</p>
+<a href="./guide.html#compile">Compile a query →</a></article>
+<article><span>02 / Execution spec</span><h3>Describe the graph</h3>
+<p>Pair Differential Dataflow IR (DDIR) with input and output bindings and kernel requirements. Another frontend can generate this same contract directly.</p>
+<a href="./guide.html#spec">Explore the format →</a></article>
+<article><span>03 / Runtime</span><h3>Maintain the result</h3>
+<p>Run a snapshot or keep a graph live. As rows arrive or disappear, a running dataflow emits signed changes to its outputs.</p>
+<a href="./guide.html#runtime">Follow an update →</a></article>
+</div>
+</section>
+</main>
+<footer class="wrap"><span>DD Toolkit &nbsp; / &nbsp; v0.2.0</span><a href="./notices.txt">Third-party notices</a></footer>
+</body>
+</html>
