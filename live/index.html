@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Change three quotes and watch Differential Dataflow maintain the minimum in WebAssembly, entirely in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; base-uri 'none'; object-src 'none'">
+<title>Live market · DD Toolkit</title>
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="./style.css?v=aa3ddb5e36466e85">
+<script defer src="./app.js?v=918f60e5a535b062"></script>
+</head>
+<body>
+<header class="wrap"><a class="brand" href="../"><img src="../icon.svg" alt="">DD Toolkit</a>
+<nav aria-label="Main"><a href="../#examples">Examples</a><a href="../guide.html">Guide</a><a href="../playground/">Playground ↗</a></nav></header>
+<main>
+<section class="intro">
+<div class="wrap">
+<p class="eyebrow">Differential Dataflow &nbsp; / &nbsp; WebAssembly</p>
+<h1>Live <em>market</em></h1>
+<p class="dek">Change a quote or withdraw an offer. One running dataflow keeps the lowest price up to date in your browser.</p>
+</div>
+</section>
+<section class="wrap book" aria-label="Market simulation">
+<div class="control">
+<p id="status" role="status">Starting WebAssembly…</p>
+<div class="actions"><button id="reset" class="button light">Reset</button><button id="play" class="button" disabled>Auto-play</button></div>
+</div>
+<div class="panels">
+<div class="offers">
+<h2>Seller quotes</h2>
+<p>Product 42 · $1 to $20</p>
+<fieldset id="quotes" disabled><legend>Offers</legend></fieldset>
+<template id="seller">
+<div class="seller">
+<label><input type="checkbox" checked><span></span></label>
+<input type="range" min="1" max="20">
+<output></output>
+</div>
+</template>
+</div>
+<div class="result">
+<div class="result-title"><h2>Best price</h2><span id="epoch"></span></div>
+<strong id="best" aria-live="polite">—</strong>
+<svg viewBox="0 0 480 112" role="img" aria-label="Best price over the last 32 epochs" preserveAspectRatio="none">
+<path stroke="#444665" stroke-dasharray="4 5" d="M0 6H480M0 56H480M0 106H480"/>
+<path id="line" fill="none" stroke="#74ebcb" stroke-width="3" stroke-linejoin="round"/>
+<circle id="last" fill="#74ebcb" r="4" cx="474" cy="0" visibility="hidden"/>
+</svg>
+<div class="axis"><span>Last 32 epochs</span><span>Now</span></div>
+</div>
+</div>
+<div class="history">
+<h2>Output changes</h2>
+<p>Each row is one input batch. When the lowest price changes, DD retracts the old price (−1) and inserts the new price (+1).</p>
+<table aria-label="Recent batches, newest first">
+<thead><tr><th>Epoch</th><th>Quotes (A, B, C)</th><th>Changes to best price</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<details>
+<summary>How does the graph stay live?</summary>
+<p>One Timely worker runs a Rust dataflow compiled to WebAssembly. Each edit sends the old and new quotes at one logical time. A reduction maintains the minimum for product 42. The page draws the chart using only its signed output changes.</p>
+<p>Try setting two offers to the same lowest price and withdrawing one. The minimum stays in place until the last copy disappears. Clearing every offer retracts the final price.</p>
+<p>The graph runs in a Web Worker with no server or persistent storage. Reset creates a fresh instance. This example uses Differential Dataflow directly. The <a href="../playground/">compiler playground</a> lets you inspect DDIR for your own queries.</p>
+</details>
+</section>
+</main>
+<footer class="wrap"><span>DD Toolkit</span><a href="../notices.txt">Third-party notices</a></footer>
+</body>
+</html>

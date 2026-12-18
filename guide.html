@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="./style.css?v=83f7342b57264bda">
 </head>
 <body>
-<header class="wrap"><a class="brand" href="./"><img src="./icon.svg" alt="">DD Toolkit</a><nav aria-label="Main"><a href="./#examples">Examples</a><a href="./guide.html">Guide</a><a href="./playground/">Playground ↗</a></nav></header>
+<header class="wrap"><a class="brand" href="./"><img src="./icon.svg" alt="">DD Toolkit</a><nav aria-label="Main"><a href="./live/">Live market</a><a href="./guide.html">Guide</a><a href="./playground/">Playground ↗</a></nav></header>
 <main class="wrap guide">
 <aside><nav aria-label="Guide"><strong>On this page</strong>
 <a href="#start">First query</a>
@@ -98,6 +98,7 @@ anyhow = "1"</pre>
 <dt>Requirements</dt><dd>A DDIR revision, encodings and versioned kernel names let a host check compatibility before installation.</dd></dl>
 <p>The playground’s Plan JSON is a compiler artifact. To install a graph, a trusted producer must also supply the bindings and bounds. The host checks the specification against its own schemas and policy.</p>
 <h2 id="runtime">Follow an incremental update</h2>
+<p>Try the <a href="./live/">live market</a> to see inserts and retractions in your browser. The example runs a fixed Rust reduction on a single Timely worker in WebAssembly. Set two sellers to the same low price, then withdraw one and watch the output.</p>
 <p>In a checkout, pass the producer’s output to a worker built with only the runtime feature. Run these commands from the workspace root.</p>
 <pre>cargo run --locked -p dd-toolkit --no-default-features \
   --features compiler --example module-producer &gt; sales.json
