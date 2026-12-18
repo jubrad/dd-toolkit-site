@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'">
 <title>Developer guide · DD Toolkit</title>
 <link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="./style.css?v=afb5d8111d4dae3c">
+<link rel="stylesheet" href="./style.css?v=83f7342b57264bda">
 </head>
 <body>
 <header class="wrap"><a class="brand" href="./"><img src="./icon.svg" alt="">DD Toolkit</a><nav aria-label="Main"><a href="./#examples">Examples</a><a href="./guide.html">Guide</a><a href="./playground/">Playground ↗</a></nav></header>
@@ -41,24 +41,24 @@ dd-toolkit = { path = "../crates/dd-toolkit", version = "=0.2.0", default-featur
 serde_json = "1"
 anyhow = "1"</pre>
 <p>This complete producer compiles division over exact decimals. It assigns an input weight bound of one million to the sales collection.</p>
-<pre>use dd_toolkit::{DdirExecutionSpec, compiler::sql::typed};
+<pre><span class="tok-keyword">use</span> <span class="tok-namespace">dd_toolkit</span><span class="tok-punctuation">::</span><span class="tok-punctuation">{</span><span class="tok-variableName tok-definition">DdirExecutionSpec</span><span class="tok-punctuation">,</span> <span class="tok-namespace">compiler</span><span class="tok-punctuation">::</span><span class="tok-namespace">sql</span><span class="tok-punctuation">::</span><span class="tok-variableName tok-definition">typed</span><span class="tok-punctuation">}</span><span class="tok-punctuation">;</span>
 
-fn main() -&gt; anyhow::Result&lt;()&gt; {
-    let program = typed::compile(
-        "SELECT 10::numeric / amount AS quotient FROM sales",
-        "CREATE TABLE sales(amount numeric)",
-    )?;
-    let module = DdirExecutionSpec::lower(&amp;program, [("sales".into(), 1_000_000)].into())?;
-    println!("{}", serde_json::to_string_pretty(&amp;module)?);
-    Ok(())
-}</pre>
+<span class="tok-keyword">fn</span> <span class="tok-variableName tok-definition">main</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">-&gt;</span> <span class="tok-namespace">anyhow</span><span class="tok-punctuation">::</span><span class="tok-typeName">Result</span>&lt;<span class="tok-punctuation">(</span><span class="tok-punctuation">)</span>&gt; <span class="tok-punctuation">{</span>
+    <span class="tok-keyword">let</span> <span class="tok-variableName tok-definition">program</span> <span class="tok-operator">=</span> <span class="tok-namespace">typed</span><span class="tok-punctuation">::</span><span class="tok-variableName">compile</span><span class="tok-punctuation">(</span>
+        <span class="tok-string">"SELECT 10::numeric / amount AS quotient FROM sales"</span><span class="tok-punctuation">,</span>
+        <span class="tok-string">"CREATE TABLE sales(amount numeric)"</span><span class="tok-punctuation">,</span>
+    <span class="tok-punctuation">)</span>?<span class="tok-punctuation">;</span>
+    <span class="tok-keyword">let</span> <span class="tok-variableName tok-definition">module</span> <span class="tok-operator">=</span> <span class="tok-namespace">DdirExecutionSpec</span><span class="tok-punctuation">::</span><span class="tok-variableName">lower</span><span class="tok-punctuation">(</span><span class="tok-operator">&amp;</span><span class="tok-variableName">program</span><span class="tok-punctuation">,</span> <span class="tok-punctuation">[</span><span class="tok-punctuation">(</span><span class="tok-string">"sales"</span>.<span class="tok-propertyName">into</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span><span class="tok-punctuation">,</span> <span class="tok-number">1_000_000</span><span class="tok-punctuation">)</span><span class="tok-punctuation">]</span>.<span class="tok-propertyName">into</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span><span class="tok-punctuation">)</span>?<span class="tok-punctuation">;</span>
+    <span class="tok-macroName">println</span><span class="tok-macroName">!</span><span class="tok-punctuation">(</span><span class="tok-string">"{}"</span><span class="tok-punctuation">,</span> <span class="tok-variableName">serde_json</span><span class="tok-punctuation">::</span><span class="tok-variableName">to_string_pretty</span><span class="tok-punctuation">(</span><span class="tok-operator">&amp;</span><span class="tok-variableName">module</span><span class="tok-punctuation">)</span>?<span class="tok-punctuation">)</span><span class="tok-punctuation">;</span>
+    <span class="tok-variableName">Ok</span><span class="tok-punctuation">(</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span><span class="tok-punctuation">)</span>
+<span class="tok-punctuation">}</span></pre>
 <p>To build a query without SQL, use the Rust builder. This excerpt from the <code>relational</code> example assumes a schema with region, price and units columns. The example checks that both frontends generate identical optimized DDIR.</p>
-<pre>let product = Expr::col(price.name).binary("*", Expr::col("units"));
-let total = Expr::Call("round".into(), vec![product, Expr::Literal(Value::Int(2))]);
-let program = Pipeline::scan("sales")
-    .filter(Expr::col("region").binary("=", Expr::Literal(Value::Text("west".into()))))
-    .select("total", total)
-    .compile(&amp;schemas)?;</pre>
+<pre><span class="tok-keyword">let</span> <span class="tok-variableName tok-definition">product</span> <span class="tok-operator">=</span> <span class="tok-namespace">Expr</span><span class="tok-punctuation">::</span><span class="tok-variableName">col</span><span class="tok-punctuation">(</span><span class="tok-variableName">price</span>.<span class="tok-propertyName">name</span><span class="tok-punctuation">)</span>.<span class="tok-propertyName">binary</span><span class="tok-punctuation">(</span><span class="tok-string">"*"</span><span class="tok-punctuation">,</span> <span class="tok-namespace">Expr</span><span class="tok-punctuation">::</span><span class="tok-variableName">col</span><span class="tok-punctuation">(</span><span class="tok-string">"units"</span><span class="tok-punctuation">)</span><span class="tok-punctuation">)</span><span class="tok-punctuation">;</span>
+<span class="tok-keyword">let</span> <span class="tok-variableName tok-definition">total</span> <span class="tok-operator">=</span> <span class="tok-namespace">Expr</span><span class="tok-punctuation">::</span><span class="tok-variableName">Call</span><span class="tok-punctuation">(</span><span class="tok-string">"round"</span>.<span class="tok-propertyName">into</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span><span class="tok-punctuation">,</span> <span class="tok-macroName">vec</span><span class="tok-macroName">!</span><span class="tok-punctuation">[</span><span class="tok-variableName">product</span><span class="tok-punctuation">,</span> <span class="tok-variableName">Expr</span><span class="tok-punctuation">::</span><span class="tok-variableName">Literal</span><span class="tok-punctuation">(</span><span class="tok-variableName">Value</span><span class="tok-punctuation">::</span><span class="tok-variableName">Int</span><span class="tok-punctuation">(</span><span class="tok-number">2</span><span class="tok-punctuation">)</span><span class="tok-punctuation">)</span><span class="tok-punctuation">]</span><span class="tok-punctuation">)</span><span class="tok-punctuation">;</span>
+<span class="tok-keyword">let</span> <span class="tok-variableName tok-definition">program</span> <span class="tok-operator">=</span> <span class="tok-namespace">Pipeline</span><span class="tok-punctuation">::</span><span class="tok-variableName">scan</span><span class="tok-punctuation">(</span><span class="tok-string">"sales"</span><span class="tok-punctuation">)</span>
+    .<span class="tok-propertyName">filter</span><span class="tok-punctuation">(</span><span class="tok-namespace">Expr</span><span class="tok-punctuation">::</span><span class="tok-variableName">col</span><span class="tok-punctuation">(</span><span class="tok-string">"region"</span><span class="tok-punctuation">)</span>.<span class="tok-propertyName">binary</span><span class="tok-punctuation">(</span><span class="tok-string">"="</span><span class="tok-punctuation">,</span> <span class="tok-namespace">Expr</span><span class="tok-punctuation">::</span><span class="tok-variableName">Literal</span><span class="tok-punctuation">(</span><span class="tok-namespace">Value</span><span class="tok-punctuation">::</span><span class="tok-variableName">Text</span><span class="tok-punctuation">(</span><span class="tok-string">"west"</span>.<span class="tok-propertyName">into</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span><span class="tok-punctuation">)</span><span class="tok-punctuation">)</span><span class="tok-punctuation">)</span><span class="tok-punctuation">)</span>
+    .<span class="tok-propertyName">select</span><span class="tok-punctuation">(</span><span class="tok-string">"total"</span><span class="tok-punctuation">,</span> <span class="tok-variableName">total</span><span class="tok-punctuation">)</span>
+    .<span class="tok-propertyName">compile</span><span class="tok-punctuation">(</span><span class="tok-operator">&amp;</span><span class="tok-variableName">schemas</span><span class="tok-punctuation">)</span>?<span class="tok-punctuation">;</span></pre>
 <p>Run the comparison from the workspace root.</p>
 <pre>cargo run --locked -p dd-toolkit --example relational</pre>
 <h2 id="builders">Build the same query in Rust and Python</h2>

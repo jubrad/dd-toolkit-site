@@ -86,3 +86,10 @@ h1{font-size:clamp(42px,11.8vw,66px);margin:18px 0}.buttons{margin-top:22px;flex
 pre{padding:18px;font-size:13px}.bar{padding:0 18px}.columns{gap:32px;margin-top:28px}
 .guide{gap:0}aside{display:none}.guide article{font-size:16px}.guide h2{font-size:27px}
 }
+.guide pre{--syntax-keyword:#c9aeff;--syntax-string:#80ebcd;--syntax-value:#ffc495;--syntax-type:#f5a7de;--syntax-name:#87d7ff;--syntax-comment:#a5b6cf}
+.tok-keyword{color:var(--syntax-keyword,#6236bd);font-weight:600}
+.tok-string{color:var(--syntax-string,#007262)}
+.tok-bool,.tok-number{color:var(--syntax-value,#a33a20)}
+.tok-typeName,.tok-className,.tok-namespace,.tok-macroName,.tok-meta{color:var(--syntax-type,#9a347d)}
+.tok-definition,.tok-propertyName{color:var(--syntax-name,#165caa)}
+.tok-comment{color:var(--syntax-comment,#5e6d83);font-style:italic}

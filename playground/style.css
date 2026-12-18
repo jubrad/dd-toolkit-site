@@ -91,5 +91,14 @@ nav a[aria-current],nav a:hover{color:var(--brand);border-color:var(--brand)}
   .intro{margin:22px 0}
   .work{height:max(540px,calc(100dvh - 328px))}
 }
+#context:first-child #program{white-space:pre-wrap;overflow-wrap:anywhere}
+.input.builders{grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}
+@media(max-width:850px){.input.builders{grid-template-rows:320px 260px}}
+.tok-keyword{color:var(--syntax-keyword,#6236bd);font-weight:600}
+.tok-string{color:var(--syntax-string,#007262)}
+.tok-bool,.tok-number{color:var(--syntax-value,#a33a20)}
+.tok-typeName,.tok-className,.tok-namespace,.tok-macroName,.tok-meta{color:var(--syntax-type,#9a347d)}
+.tok-definition,.tok-propertyName{color:var(--syntax-name,#165caa)}
+.tok-comment{color:var(--syntax-comment,#5e6d83);font-style:italic}
 
 .brand{text-decoration:none}.brand:hover{color:var(--brand)}
